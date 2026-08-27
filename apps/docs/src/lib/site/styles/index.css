@@ -1,0 +1,22 @@
+@import '@bienbien/css-reset/dist/reset.css';
+@import '@bienbien/css-sizes/dist/sizes.css';
+@import './shadow.css';
+@import './layout.css';
+@import './colors.css';
+@import './fonts.css';
+@import './rich-text.css';
+
+html {
+  color: var(--color-fg);
+  background-color: var(--color-border);
+  overscroll-behavior-y: none;
+}
+
+body {
+  @mixin font-text;
+  overscroll-behavior-y: none;
+  /* Antialiasing */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}

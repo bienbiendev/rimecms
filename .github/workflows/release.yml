@@ -1,0 +1,51 @@
+name: Release # name shown in the GitHub Actions tab
+
+on:
+  push:
+    branches:
+      - main # run this workflow every time a commit lands on main
+
+concurrency: ${{ github.workflow }}-${{ github.ref }} # cancel/queue so two runs on main don't race each other
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest # GitHub-hosted Linux runner
+    permissions:
+      contents: write # needed so changesets/action can push the "Version Packages" commit/PR
+      pull-requests: write # needed so changesets/action can open/update that PR
+      id-token: write # needed for npm provenance (proves the package was built by this workflow)
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4 # clones this repo into the runner
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4 # installs pnpm itself (version comes from packageManager field, or add `with: version: X`)
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm # cache pnpm's store between runs so installs are faster
+          registry-url: "https://registry.npmjs.org" # required for npm's OIDC trusted-publishing exchange to kick in
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile # fails the build if pnpm-lock.yaml is out of sync, instead of silently rewriting it
+
+      - name: Build
+        run: pnpm build # runs the root "build" script -> pnpm -r build across every package/app
+
+      - name: Create Release Pull Request or Publish
+        uses: changesets/action@v1
+        # this single action does one of two things depending on repo state:
+        # 1) if there are unreleased changesets, it opens/updates a "Version Packages" PR bumping versions + changelogs
+        # 2) once that PR is merged (so no changesets remain), it runs the publish command below to push to npm
+        with:
+          publish: pnpm changeset publish # actual `npm publish` per changed package, using each package's publishConfig.access
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # built-in, no setup needed - lets the action push commits/open the PR
+          # no NPM_TOKEN: publishing uses OIDC trusted publishing instead (id-token: write above + registry-url above).
+          # npm exchanges this workflow's OIDC identity for a short-lived publish token automatically - nothing to store as a secret.
+          # requires each package to already have this repo+workflow registered as its Trusted Publisher on npmjs.com,
+          # which in turn requires that package's very first publish to have been done manually (npm publish, logged in, real 2FA) -
+          # trusted publishing can only be configured for a package that already exists.

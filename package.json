@@ -1,0 +1,15 @@
+{
+	"name": "rimecms-monorepo",
+	"private": true,
+	"version": "0.0.0",
+	"scripts": {
+		"build": "pnpm -r build",
+		"lint": "pnpm -r lint",
+		"changeset": "changeset",
+		"version": "changeset version",
+		"release": "pnpm build && changeset publish"
+	},
+	"devDependencies": {
+		"@changesets/cli": "^2.27.0"
+	}
+}

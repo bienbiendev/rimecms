@@ -1,0 +1,19 @@
+:root {
+  --block-radius: var(--size-2);
+  --page-gutter: var(--size-7);
+  --page-gutter-lg: var(--size-24);
+
+  --size-xs: 20rem;
+  --size-sm: 24rem;
+  --size-md: 28rem;
+  --size-lg: 32rem;
+  --size-xl: 36rem;
+}
+
+.block-radius {
+  border-radius: var(--block-radius);
+  background-color: var(--color-bg);
+  border-block: 0.5px solid var(--color-border);
+  border-inline: 1px solid var(--color-border);
+  border-radius: var(--block-radius);
+}
